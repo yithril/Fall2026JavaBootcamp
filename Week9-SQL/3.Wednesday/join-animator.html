@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL JOIN Animator</title>
+<meta name="claude:search" content="An animated SQL JOIN teaching tool for MySQL beginners. Watch mode animates INNER, LEFT and RIGHT joins row by row with arrows and flying cells. Practice mode has INNER JOIN exercises where students click tables and join columns to build the query, then watch their own join run as feedback. Ruled database tables on a stone background.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm classroom projector board, clear and confident
+   IDEA: a query editor driving a printed table diagram where rows are cut out and pasted
+   PICTURE: query on top, ruled tables below; arrows show lookups, cells fly into the result
+   COLOUR and TYPE: stone ground, black ink = left table, brick = right table; Schibsted Grotesk, JetBrains Mono for SQL
+   LAYOUT: title + mode tabs, exercise card, editor + narration, source tables, result */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141414,#ece8e2);--panel:light-dark(#fff,#221f1c);--line:light-dark(#cfcac2,#3a3530);--mute:light-dark(#5e5952,#a8a199);--brick:light-dark(#c8371e,#ff6a4d);--lt:light-dark(#eceae6,#2b2825);--rt:light-dark(#fbe4de,#3b1f19);--code:light-dark(#141414,#0d0c0b);--codetx:#ece8e2;--good:light-dark(#2f6b3a,#7fcf8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;position:relative}
+.band{padding:clamp(14px,2.2vw,32px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,3.6vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.1;margin:0 0 10px}
+.scroll{overflow-x:auto}
+button:focus-visible,select:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-bottom:0}
+.tabs{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.tabs button{font:700 16px "Schibsted Grotesk",sans-serif;min-height:44px;padding:0 22px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+</style>
+<section class="band head">
+  <h1>How a JOIN builds one table from two</h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabW" aria-selected="true">Watch</button>
+    <button role="tab" id="tabP" aria-selected="false">Practice</button>
+  </div>
+</section>
+
+<style>
+.ex{background:var(--panel);border-radius:12px;padding:18px 22px;display:grid;gap:10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pills span{font-size:14px;color:var(--mute);margin-right:6px}
+.pills button{font:700 15px "Schibsted Grotesk",sans-serif;min-width:44px;min-height:40px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.pills button.cur{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.pills button.done{border-color:var(--good);color:var(--good)}
+.pills button.cur.done{background:var(--good);color:#fff}
+.q{font-size:clamp(21px,2.2vw,26px);line-height:1.3;font-weight:700;margin:0;max-width:60ch}
+.exrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stepl{font-weight:600;color:var(--brick);margin-right:auto}
+.exrow button{font:600 16px "Schibsted Grotesk",sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.exrow button.go{background:var(--brick);border-color:var(--brick);color:#fff}
+</style>
+<section class="band" id="exBand" hidden style="padding-bottom:0">
+  <div class="ex">
+    <div class="pills" id="pills"></div>
+    <p class="q" id="q"></p>
+    <div class="exrow">
+      <span class="stepl" id="stepl"></span>
+      <button id="hint">Hint</button>
+      <button class="go" id="check" hidden>Check</button>
+      <button class="go" id="nextEx" hidden>Next exercise ›</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:stretch}
+.ed{background:var(--code);color:var(--codetx);border-radius:10px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:4px;padding:6px;border-bottom:1px solid #3a3530}
+.bar button{font:600 15px "Schibsted Grotesk",sans-serif;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:6px;background:transparent;color:var(--codetx);cursor:pointer}
+.bar button:hover{background:#2e2a26}
+.bar button.run{background:var(--brick);color:#fff}
+.bar button:disabled{opacity:.35;cursor:default}
+.bar .ct{margin-left:auto;padding-right:10px;font:500 13px "JetBrains Mono",monospace;color:#a8a199}
+.sql{margin:0;padding:16px 20px 18px;font:500 18px/1.75 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.sql .kw{color:#f2b8a8;font-weight:700}
+.sql .blank{color:#a8a199;font-style:italic}
+.chip{font:inherit;color:#fff;background:#2e2a26;border:0;border-bottom:2px dotted #f2b8a8;border-radius:4px;padding:0 6px;cursor:pointer}
+select.chip{color:#f2b8a8;font-weight:700;appearance:none;padding-right:22px;background:#2e2a26 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23f2b8a8'/%3E%3C/svg%3E") no-repeat right 6px center}
+select.chip option{color:#141414;background:#fff}
+.sql .fkref,.sql .pkref{padding:1px 4px;border-radius:4px;transition:background .3s,color .3s}
+.sql .lit.fkref{background:var(--codetx);color:#141414}
+.sql .lit.pkref{background:var(--brick);color:#fff}
+.hintl{font-size:13px;color:#a8a199;padding:0 20px 12px;margin:0}
+.narr{background:var(--panel);border-left:6px solid var(--brick);border-radius:10px;padding:18px 22px;font-size:20px;line-height:1.4;display:flex;align-items:center}
+.narr b{color:var(--brick)}
+.narr.ok{border-left-color:var(--good)}.narr.ok b{color:var(--good)}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.narr{min-height:110px}}
+</style>
+<section class="band stage">
+  <div class="ed">
+    <div class="bar">
+      <button class="run" id="play" title="Play / pause (space)">▶ Run</button>
+      <button id="step" title="One step (right arrow)">Step ›</button>
+      <button id="reset" title="Start over (R)">↺</button>
+      <button id="spd" title="Animation speed">1×</button>
+      <span class="ct" id="ct"></span>
+    </div>
+    <pre class="sql" id="sql"></pre>
+    <p class="hintl" id="hintl">Click the underlined parts of the query to change them.</p>
+  </div>
+  <div class="narr" id="narr" aria-live="polite"><span id="say"></span></div>
+</section>
+
+<style>
+#tables{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:clamp(36px,5vw,80px);padding-top:8px;padding-bottom:8px}
+.cap{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 8px;font-weight:700;font-size:19px}
+.cap small{font-weight:400;font-size:14px;color:var(--mute)}
+.role{font:700 12px "Schibsted Grotesk",sans-serif;padding:3px 8px;border-radius:20px;align-self:center;background:var(--ink);color:var(--bg)}
+.role.r{background:var(--brick);color:#fff}
+.role:empty{display:none}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:17px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;white-space:nowrap;height:46px}
+th{font-size:15px;background:var(--lt)}
+.tcard.R th{background:var(--rt)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.k{font:700 11px "JetBrains Mono",monospace;padding:2px 5px;border-radius:4px;margin-left:5px;background:var(--mute);color:var(--panel);vertical-align:2px}
+td{transition:background .25s,color .25s,opacity .3s}
+.tcard{transition:opacity .3s;border-radius:8px}
+.tcard.out{opacity:.4}
+.picking .tcard{cursor:pointer}
+.picking .tcard:hover{outline:3px dashed var(--brick);outline-offset:6px}
+.tcard.L.chosen,.tcard.R.chosen{outline:3px solid var(--ink);outline-offset:6px}
+.tcard.R.chosen{outline-color:var(--brick)}
+.oncols .tcard.chosen th{cursor:pointer}
+.oncols .tcard.chosen th:hover{text-decoration:underline;text-decoration-thickness:2px}
+th.selc{background:var(--ink)!important;color:var(--bg)}
+.tcard.R th.selc{background:var(--brick)!important;color:#fff}
+.tcard tr.on td{background:var(--lt);box-shadow:inset 0 3px 0 var(--ink),inset 0 -3px 0 var(--ink)}
+.tcard.R tr.on td{background:var(--rt);box-shadow:inset 0 3px 0 var(--brick),inset 0 -3px 0 var(--brick)}
+.tcard tr.on td.pulse{background:var(--ink);color:var(--bg);font-weight:700}
+.tcard.R tr.on td.pulse{background:var(--brick);color:#fff}
+.tcard tr.scan td{background:var(--lt)}.tcard.R tr.scan td{background:var(--rt)}
+.tcard tr.scan td.jc{outline:3px dashed var(--ink);outline-offset:-4px}
+.tcard.R tr.scan td.jc{outline-color:var(--brick)}
+.tcard tr.hit td{background:var(--ink);color:var(--bg);font-weight:600}
+.tcard.R tr.hit td{background:var(--brick);color:#fff}
+tr.gone td{opacity:.35;text-decoration:line-through}
+tr.unused td{opacity:.4}
+.nul{color:var(--mute);font-style:italic}
+@media(max-width:760px){#tables{grid-template-columns:minmax(0,1fr);gap:28px}}
+</style>
+<section class="band" id="tables"></section>
+
+<style>
+#rt td.l{background:var(--lt)}#rt td.r{background:var(--rt)}
+#rt td.land{animation:land .5s ease-out}
+@keyframes land{from{box-shadow:inset 0 0 0 3px var(--brick)}to{box-shadow:inset 0 0 0 0 transparent}}
+#rt th.gl{background:var(--ink);color:var(--bg);text-align:center}
+#rt th.gr{background:var(--brick);color:#fff;text-align:center}
+#rt th.ch{background:var(--lt)}#rt th.ch.r{background:var(--rt)}
+#rt .drop{opacity:.15;transition:opacity .4s}#rt th.drop{text-decoration:line-through}
+#rt.selecting th.ch{cursor:pointer;outline:2px dashed var(--brick);outline-offset:-5px}
+#rt th.ch.on{box-shadow:inset 0 -4px 0 var(--brick)}
+.empty td{color:var(--mute);font-style:italic;text-align:center;background:var(--panel)!important}
+.fly{position:absolute;z-index:50;display:flex;align-items:center;padding:0 12px;font-size:17px;border-radius:4px;pointer-events:none;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.fly.fl{background:var(--ink);color:var(--bg)}.fly.fr{background:var(--brick);color:#fff}
+#ar{position:absolute;left:0;top:0;pointer-events:none;z-index:40;overflow:visible}
+#ar path{fill:none;stroke-linecap:round}
+#ar .a-scan{stroke:var(--brick);stroke-width:3;stroke-dasharray:7 7}
+#ar .a-hit{stroke:var(--brick);stroke-width:4}
+#ar .a-copy{stroke:var(--ink);stroke-width:3;opacity:.55}
+#ar .a-copyr{stroke:var(--brick);stroke-width:3;opacity:.55}
+</style>
+<section class="band" style="padding-top:12px">
+  <p class="cap">result <small id="rcap">built one row at a time</small></p>
+  <div class="scroll"><table id="rt"></table></div>
+</section>
+
+<style>
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding-bottom:56px}
+.why p{margin:0;max-width:62ch}
+@media(max-width:760px){.why{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band why" id="why">
+  <div>
+    <h2>Why split it into two tables?</h2>
+    <p>If every product stored its supplier's name and city, Acme Packaging's details would be typed again for every product it supplies. When Acme moves, every one of those rows has to change, and missing one leaves the data disagreeing with itself.</p>
+  </div>
+  <div>
+    <h2>So the JOIN puts it back together</h2>
+    <p>Each fact is stored once. A product only keeps its supplier's id number. When you run the query, the JOIN uses that number to find the supplier's row and glues the two rows together into the wide table you wanted.</p>
+  </div>
+</section>
+<div style="height:40px"></div>
+
+<svg id="ar" aria-hidden="true"><g id="arg"></g></svg>
+
+<script>
+{
+/* ---------- data ---------- */
+const DS={
+ shop:{
+  products:{one:'product',label:'name',num:['price'],fk:{supplier_id:'suppliers'},cols:['id','name','price','supplier_id'],rows:[[1,'Pallet Wrap','24.99',2],[2,'Shipping Labels','12.50',1],[3,'Box Cutter','8.75',3],[4,'Tape Gun','19.00',1],[5,'Bubble Mailers','15.25',2],[6,'Packing Peanuts','9.99',null]]},
+  suppliers:{one:'supplier',label:'name',cols:['id','name','city'],rows:[[1,'Acme Packaging','Detroit'],[2,'Northwind Supply','Seattle'],[3,'Bluewater Tools','Chicago'],[4,'Summit Freight','Denver']]}},
+ store:{
+  orders:{one:'order',label:'id',num:['total'],fk:{customer_id:'customers'},cols:['id','order_date','total','customer_id'],rows:[[101,'2026-11-02','58.20',3],[102,'2026-11-02','12.00',1],[103,'2026-11-05','99.95',2],[104,'2026-11-07','23.40',3],[105,'2026-11-09','41.00',1]]},
+  customers:{one:'customer',label:'name',cols:['id','name','email'],rows:[[1,'Ava Brooks','ava@example.com'],[2,'Marcus Webb','marcus@example.com'],[3,'Priya Shah','priya@example.com'],[4,'Dana Lee','dana@example.com']]}},
+ company:{
+  employees:{one:'employee',label:'name',fk:{dept_id:'departments'},cols:['id','name','title','dept_id'],rows:[[1,'Lena Park','Engineer',2],[2,'Omar Diaz','Accountant',1],[3,'Grace Kim','Designer',3],[4,'Theo Nash','Engineer',2],[5,'Rosa Lin','Recruiter',4]]},
+  departments:{one:'department',label:'name',cols:['id','name','floor'],rows:[[1,'Finance',2],[2,'Engineering',3],[3,'Design',3],[4,'People',1]]}},
+ library:{
+  books:{one:'book',label:'title',fk:{author_id:'authors',publisher_id:'publishers'},cols:['id','title','author_id','publisher_id'],rows:[[1,'The Quiet Harbor',2,1],[2,'Copper Sky',1,3],[3,'North of Nowhere',3,1],[4,'Salt and Signal',2,2],[5,'The Long Field',1,2]]},
+  authors:{one:'author',label:'name',cols:['id','name','country'],rows:[[1,'Mara Ellison','USA'],[2,'Kofi Mensah','Ghana'],[3,'Ines Duarte','Portugal']]},
+  publishers:{one:'publisher',label:'name',cols:['id','name','city'],rows:[[1,'Lantern Press','Boston'],[2,'Fieldstone','Chicago'],[3,'Bright Row','Austin']]}},
+ sales:{
+  sales:{one:'sale',label:'id',num:['amount'],fk:{sold_by:'employees'},cols:['id','sale_date','amount','sold_by'],rows:[[501,'2026-12-01','320.00',2],[502,'2026-12-01','89.50',1],[503,'2026-12-02','145.00',2],[504,'2026-12-03','610.00',3],[505,'2026-12-03','52.25',1]]},
+  employees:{one:'employee',label:'name',cols:['id','name','role'],rows:[[1,'Jada Moore','Sales Rep'],[2,'Ben Ortiz','Sales Rep'],[3,'Kim Tran','Manager']]}}
+};
+const EX=[
+ {ds:'shop',q:"Show each product's name next to the name of the company that supplies it.",need:['products','suppliers'],on:['products.supplier_id','suppliers.id'],sel:['products.name','suppliers.name'],tHint:'Find the nouns: "product" and "company that supplies it".',sHint:"The question asks for two names: the product's name and the supplier's name."},
+ {ds:'store',q:"List each order's date and total, with the name of the customer who placed it.",need:['orders','customers'],on:['orders.customer_id','customers.id'],sel:['orders.order_date','orders.total','customers.name'],tHint:'Find the nouns: "order" and "customer".',sHint:"Three things: the order date, the order total, and the customer's name."},
+ {ds:'company',q:"Show every employee's name and the name of their department.",need:['employees','departments'],on:['employees.dept_id','departments.id'],sel:['employees.name','departments.name'],tHint:'Find the nouns: "employee" and "department".',sHint:"Two names: the employee's and the department's."},
+ {ds:'library',q:"List each book's title with the name of its author.",need:['books','authors'],on:['books.author_id','authors.id'],sel:['books.title','authors.name'],tHint:'There are three tables, but the question only talks about books and authors.',oHint:'books has two columns that hold ids from other tables. Only one of them is about authors.',sHint:"The book's title and the author's name."},
+ {ds:'sales',q:"Show each sale's amount with the name of the employee who made the sale.",need:['sales','employees'],on:['sales.sold_by','employees.id'],sel:['sales.amount','employees.name'],tHint:'Find the nouns: "sale" and "employee".',oHint:'No column is called employee_id this time. Which column in sales holds employee id numbers?',sHint:"The sale amount and the employee's name."},
+ {ds:'library',q:"Which city is each book's publisher in? Show the book title and the city.",need:['books','publishers'],on:['books.publisher_id','publishers.id'],sel:['books.title','publishers.city'],tHint:'The question is about books and their publishers. Authors are not involved.',sHint:"The book's title and the publisher's city."}
+];
+const WATCH={ds:'shop',L:'products',R:'suppliers',lc:'supplier_id',rc:'id',keep:['products.name','products.price','suppliers.name','suppliers.city']};
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const tablesEl=$('tables'),rt=$('rt'),sql=$('sql'),sayEl=$('say'),narr=$('narr'),ct=$('ct'),playB=$('play'),stepB=$('step'),svg=$('ar'),arg=$('arg');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPEEDS=[0.5,1,1.5,2,3];
+let speed=1,tok=0,idx=0,acts=[],busy=false,playing=false,arrows=[];
+let cur={},jt='INNER',watchPick=false,done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('joinPractice.done')||'[]'))}catch(e){}
+const saveDone=()=>{try{localStorage.setItem('joinPractice.done',JSON.stringify([...done]))}catch(e){}};
+const dur=ms=>RM?Math.min(ms/speed,120):ms/speed;
+const W=(ms,t)=>new Promise((r,j)=>setTimeout(()=>tok===t?r():j(0),ms));
+const say=(t,h,ok)=>{if(t===tok||t==null){sayEl.innerHTML=h;narr.classList.toggle('ok',!!ok)}};
+const tb=t=>DS[cur.ds][t];
+const ci=(t,c)=>tb(t).cols.indexOf(c);
+const rowEl=(t,i)=>tablesEl.querySelector(`table[data-t="${t}"]`).tBodies[0].rows[i];
+const lab=(t,i)=>{const T=tb(t),v=T.rows[i][T.cols.indexOf(T.label)];return T.label==='id'?`${T.one} ${v}`:v};
+const eq=(a,b)=>a!=null&&b!=null&&String(a)===String(b);
+const fmt=v=>v==null?'NULL':v;
+const isNum=(t,c)=>(tb(t).num||[]).includes(c);
+const ready=()=>cur.L&&cur.R&&cur.lc&&cur.rc;
+const resKeys=()=>[...tb(cur.L).cols.map(c=>`${cur.L}.${c}`),...tb(cur.R).cols.map(c=>`${cur.R}.${c}`)];
+const pairsFor=(A,ac,B,bc)=>{const s=new Set();tb(A).rows.forEach((ra,i)=>tb(B).rows.forEach((rb,j)=>{if(eq(ra[ci(A,ac)],rb[ci(B,bc)]))s.add([`${A}:${i}`,`${B}:${j}`].sort().join('|'))}));return s};
+
+/* ---------- rendering ---------- */
+function renderTables(){
+  const P=cur.mode==='practice';
+  const list=P?Object.keys(DS[cur.ds]):[cur.L,cur.R];
+  tablesEl.style.setProperty('--n',list.length);
+  tablesEl.classList.toggle('picking',P&&cur.phase==='tables');
+  tablesEl.classList.toggle('oncols',P&&cur.phase==='on');
+  tablesEl.innerHTML=list.map(t=>{
+    const T=tb(t),side=t===cur.L?'L':t===cur.R?'R':'';
+    const role=side==='L'?(P?'FROM (left)':'left table'):side==='R'?(P?'JOIN (right)':'right table'):'';
+    const keep=!P&&((jt==='LEFT'&&side==='L')||(jt==='RIGHT'&&side==='R'))?'keeps every row':'';
+    const jcol=side==='L'?cur.lc:side==='R'?cur.rc:null;
+    const out=P&&cur.L&&cur.R&&!side?' out':'';
+    const badge=c=>cur.keys?(c==='id'?'<b class="k">PK</b>':(T.fk&&T.fk[c]?'<b class="k">FK</b>':'')):'';
+    return `<div class="tcard ${side}${side&&P?' chosen':''}${out}" data-t="${t}">
+      <p class="cap">${t} <small>${role}${keep?' · '+keep:''}</small>${P&&!cur.L&&!cur.R?'':''}</p>
+      <div class="scroll"><table data-t="${t}"><thead><tr>${T.cols.map(c=>`<th data-c="${c}" class="${isNum(t,c)?'num':''}${c===jcol&&P?' selc':''}">${c}${badge(c)}</th>`).join('')}</tr></thead>
+      <tbody>${T.rows.map(r=>`<tr>${r.map((v,k)=>`<td class="${isNum(t,T.cols[k])?'num':''}${T.cols[k]===jcol?' jc':''}${v==null?' nul':''}">${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  }).join('');
+}
+function renderResult(){
+  if(!cur.L||!cur.R){rt.innerHTML=`<tbody><tr class="empty"><td>Pick two tables and the result will appear here.</td></tr></tbody>`;rt.classList.remove('selecting');return}
+  const nL=tb(cur.L).cols.length,nR=tb(cur.R).cols.length;
+  rt.innerHTML=`<thead><tr><th class="gl" colspan="${nL}">from ${cur.L}</th><th class="gr" colspan="${nR}">from ${cur.R}</th></tr><tr>${resKeys().map((k,i)=>`<th class="ch${i>=nL?' r':''}" data-k="${k}">${k}</th>`).join('')}</tr></thead><tbody><tr class="empty"><td colspan="${nL+nR}">${ready()?'Empty. Press Run or Step to start building.':'Pick the joining column in each table.'}</td></tr></tbody>`;
+  applyPick();
+}
+function applyPick(){
+  const on=cur.pick.size>0;
+  rt.querySelectorAll('[data-k]').forEach(c=>{c.classList.toggle('drop',on&&!cur.pick.has(c.dataset.k));c.classList.toggle('on',on&&cur.pick.has(c.dataset.k)&&c.tagName==='TH')});
+  rt.classList.toggle('selecting',cur.mode==='practice'&&cur.phase==='select');
+}
+function drawSQL(){
+  const P=cur.mode==='practice',B=P?'<span class="blank">(click a table)</span>':'______',BC=P?'<span class="blank">(click a column)</span>':'______';
+  let sel=cur.pick.size?[...cur.pick].join(',\n       '):(P&&cur.phase==='select'?'<span class="blank">(click result columns)</span>':'*');
+  if(!P)sel=`<button class="chip" id="selb" title="Pick columns">${sel}</button>`;
+  const join=P?'<span class="kw">INNER JOIN</span>':`<select class="chip" id="jsel" aria-label="Join type">${['INNER','LEFT','RIGHT'].map(j=>`<option value="${j}"${j===jt?' selected':''}>${j} JOIN</option>`).join('')}</select>`;
+  const l=cur.L&&cur.lc?`<span class="fkref">${cur.L}.${cur.lc}</span>`:BC, r=cur.R&&cur.rc?`<span class="pkref">${cur.R}.${cur.rc}</span>`:BC;
+  sql.innerHTML=`<span class="kw">SELECT</span> ${sel}\n<span class="kw">FROM</span> ${cur.L||B}\n${join} ${cur.R||B}\n  <span class="kw">ON</span> ${l} = ${r};`;
+}
+const renderAll=()=>{renderTables();renderResult();drawSQL()};
+
+/* ---------- arrows and flying cells ---------- */
+function pathFor(a,b){
+  const A=a.getBoundingClientRect(),B=b.getBoundingClientRect(),X=scrollX,Y=scrollY;
+  let x1,y1,x2,y2,h=true;
+  if(B.left>=A.right-2){x1=A.right;y1=A.top+A.height/2;x2=B.left-3;y2=B.top+B.height/2}
+  else if(B.right<=A.left+2){x1=A.left;y1=A.top+A.height/2;x2=B.right+3;y2=B.top+B.height/2}
+  else{h=false;x1=A.left+A.width/2;x2=B.left+B.width/2;if(B.top>=A.bottom){y1=A.bottom;y2=B.top-3}else{y1=A.top;y2=B.bottom+3}}
+  x1+=X;x2+=X;y1+=Y;y2+=Y;
+  const d=h?Math.max(40,Math.abs(x2-x1)/2)*Math.sign(x2-x1):Math.max(30,Math.abs(y2-y1)/2)*Math.sign(y2-y1);
+  return {d:h?`M${x1} ${y1}C${x1+d} ${y1},${x2-d} ${y2},${x2} ${y2}`:`M${x1} ${y1}C${x1} ${y1+d},${x2} ${y2-d},${x2} ${y2}`,x2,y2,ang:h?(x2>x1?0:180):(y2>y1?90:-90)};
+}
+function drawArrows(){
+  svg.setAttribute('width',document.documentElement.scrollWidth);
+  svg.setAttribute('height',document.documentElement.scrollHeight);
+  arg.innerHTML=arrows.filter(a=>a.a.isConnected&&a.b.isConnected).map(a=>{const p=pathFor(a.a,a.b);const col=a.c==='a-copy'?'var(--ink)':'var(--brick)';return `<path class="${a.c}" d="${p.d}"/><path d="M-11 -7L1 0L-11 7z" style="fill:${col};stroke:none${a.c.startsWith('a-copy')?';opacity:.55':''}" transform="translate(${p.x2} ${p.y2}) rotate(${p.ang})"/>`}).join('');
+}
+const arrow=(a,b,c)=>{arrows.push({a,b,c});drawArrows()};
+const clearArrows=c=>{arrows=c?arrows.filter(a=>a.c!==c):[];drawArrows()};
+addEventListener('resize',drawArrows);
+function clearHi(){
+  tablesEl.querySelectorAll('tr').forEach(r=>r.classList.remove('on','scan','hit'));
+  tablesEl.querySelectorAll('.pulse').forEach(c=>c.classList.remove('pulse'));
+  sql.querySelectorAll('.lit').forEach(s=>s.classList.remove('lit'));
+  clearArrows();
+}
+const litSQL=()=>sql.querySelectorAll('.fkref,.pkref').forEach(s=>s.classList.add('lit'));
+async function fly(src,dst,cls,t){
+  if(tok!==t)throw 0;
+  const a=src.getBoundingClientRect(),b=dst.getBoundingClientRect();
+  const f=document.createElement('div');
+  f.className='fly '+cls;f.textContent=src.textContent;
+  Object.assign(f.style,{left:a.left+scrollX+'px',top:a.top+scrollY+'px',width:a.width+'px',height:a.height+'px'});
+  document.body.append(f);
+  const dx=b.left-a.left,dy=b.top-a.top;
+  const an=f.animate([{transform:'translate(0,0)'},{transform:`translate(${dx/2}px,${dy/2-36}px) scale(1.1)`,offset:.5},{transform:`translate(${dx}px,${dy}px)`,width:b.width+'px'}],{duration:dur(900),easing:'ease-in-out',fill:'forwards'});
+  await an.finished.catch(()=>{});
+  f.remove();
+  if(tok!==t)throw 0;
+  dst.textContent=f.textContent;
+  dst.classList.toggle('nul',f.textContent==='NULL');
+  dst.classList.add('land');
+}
+const flyRow=(src,tr,off,cls,t)=>Promise.all([...src.cells].map((c,k)=>W(dur(k*90),t).then(()=>fly(c,tr.cells[k+off],cls,t))));
+async function nulls(tr,from,to,t){for(let k=from;k<to;k++){await W(dur(160),t);tr.cells[k].textContent='NULL';tr.cells[k].classList.add('nul','land')}}
+function newRow(){
+  const tbody=rt.tBodies[0];
+  if(tbody.querySelector('.empty'))tbody.innerHTML='';
+  const tr=tbody.insertRow(),keys=resKeys(),nL=tb(cur.L).cols.length;
+  keys.forEach((k,i)=>{const td=tr.insertCell();const [t,c]=k.split('.');td.className=(i<nL?'l':'r')+(isNum(t,c)?' num':'');td.dataset.k=k});
+  applyPick();cur.rows++;return tr;
+}
+
+/* ---------- the join animation ---------- */
+function build(type){
+  acts=[];cur.rows=0;
+  const nL=tb(cur.L).cols.length;
+  const A={t:cur.L,c:cur.lc,off:0,cls:'fl',ac:'a-copy'},B={t:cur.R,c:cur.rc,off:nL,cls:'fr',ac:'a-copyr'};
+  const [D,O]=type==='RIGHT'?[B,A]:[A,B];
+  const keep=type!=='INNER';
+  if(type==='RIGHT')acts.push(async t=>{say(t,`With RIGHT JOIN, <b>${D.t} is in charge</b>. We walk down ${D.t} and find every row in ${O.t} that goes with each one.`);await W(dur(1200),t)});
+  tb(D.t).rows.forEach((r,i)=>{
+    const v=r[ci(D.t,D.c)],hits=[];
+    acts.push(async t=>{
+      clearHi();rowEl(D.t,i).classList.add('on');
+      say(t,`Next row in ${D.t}: <b>${lab(D.t,i)}</b>. Its ${D.c} is <b>${fmt(v)}</b>.`);
+      await W(dur(700),t);
+    });
+    acts.push(async t=>{
+      const cell=rowEl(D.t,i).cells[ci(D.t,D.c)];cell.classList.add('pulse');
+      if(v==null){say(t,`${D.c} is <b>NULL</b>, which means "nothing here". There is nothing to look for.`);await W(dur(900),t);return}
+      litSQL();
+      say(t,`Look for <b>${v}</b> in the ${O.c} column of ${O.t}.`);
+      for(let j=0;j<tb(O.t).rows.length;j++){
+        const orow=rowEl(O.t,j),oc=orow.cells[ci(O.t,O.c)];
+        orow.classList.add('scan');arrow(cell,oc,'a-scan');
+        await W(dur(380),t);
+        clearArrows('a-scan');
+        if(eq(tb(O.t).rows[j][ci(O.t,O.c)],v)){orow.classList.replace('scan','hit');hits.push(j);arrow(cell,oc,'a-hit')}
+        else orow.classList.remove('scan');
+      }
+      say(t,hits.length?`Found ${hits.length===1?'a match':`<b>${hits.length}</b> matches`}: <b>${hits.map(j=>lab(O.t,j)).join('</b> and <b>')}</b>.`:`No row in ${O.t} has ${O.c} = <b>${v}</b>. ${lab(D.t,i)} has no partner.`);
+      await W(dur(800),t);
+    });
+    acts.push(async t=>{
+      clearArrows();
+      if(!hits.length){
+        if(!keep){rowEl(D.t,i).classList.add('gone');say(t,`INNER JOIN only keeps rows that found a partner, so <b>${lab(D.t,i)}</b> is left out.`);await W(dur(900),t);return}
+        const tr=newRow();
+        say(t,`${type} JOIN keeps <b>${lab(D.t,i)}</b> anyway. There's nothing to copy from ${O.t}, so those columns get <b>NULL</b>.`);
+        arrow(rowEl(D.t,i),tr.cells[D.off],D.ac);
+        await flyRow(rowEl(D.t,i),tr,D.off,D.cls,t);
+        await nulls(tr,O.off,O.off+tb(O.t).cols.length,t);
+        clearArrows();await W(dur(400),t);return;
+      }
+      say(t,hits.length>1?`One result row <b>per match</b>, so ${lab(D.t,i)} gets copied ${hits.length} times.`:`Copy both rows side by side into the result. Two short rows become <b>one wide row</b>.`);
+      for(const j of hits){
+        const tr=newRow();
+        arrow(rowEl(D.t,i),tr.cells[D.off],D.ac);arrow(rowEl(O.t,j),tr.cells[O.off],O.ac);
+        await Promise.all([flyRow(rowEl(D.t,i),tr,D.off,D.cls,t),flyRow(rowEl(O.t,j),tr,O.off,O.cls,t)]);
+        clearArrows();
+      }
+      await W(dur(300),t);
+    });
+  });
+  acts.push(async t=>{clearHi();cur.mode==='watch'?watchSummary(t):evaluate(t)});
+}
+function unmatched(){
+  const L=cur.L,R=cur.R,li=ci(L,cur.lc),ri=ci(R,cur.rc);
+  const uL=tb(L).rows.map((r,i)=>i).filter(i=>!tb(R).rows.some(rr=>eq(tb(L).rows[i][li],rr[ri])));
+  const uR=tb(R).rows.map((r,j)=>j).filter(j=>!tb(L).rows.some(lr=>eq(lr[li],tb(R).rows[j][ri])));
+  const multi=tb(R).rows.map((r,j)=>j).filter(j=>tb(L).rows.filter(lr=>eq(lr[li],tb(R).rows[j][ri])).length>1);
+  return {uL,uR,multi};
+}
+function watchSummary(t){
+  const {uL,uR,multi}=unmatched(),L=cur.L,R=cur.R;
+  const n=(t2,a)=>a.map(i=>lab(t2,i)).join(' and ');
+  if(jt!=='LEFT')uL.forEach(i=>rowEl(L,i).classList.add('gone'));
+  if(jt!=='RIGHT')uR.forEach(j=>rowEl(R,j).classList.add('unused'));
+  let h=`Done: <b>${cur.rows} rows</b>. `;
+  if(jt==='INNER')h+=`Only rows with a partner on both sides made it. ${uL.length?n(L,uL)+` (no ${tb(R).one}) `:''}${uL.length&&uR.length?'and ':''}${uR.length?n(R,uR)+` (no ${tb(L).one}s) `:''}${uL.length||uR.length?'are left out. ':''}`;
+  if(jt==='LEFT')h+=`Every row from ${L} is here${uL.length?`, even ${n(L,uL)}`:''}. ${uR.length?`${n(R,uR)} isn't, because no ${tb(L).one} uses it. `:''}`;
+  if(jt==='RIGHT')h+=`Every row from ${R} is here${uR.length?`, even ${n(R,uR)}`:''}. ${uL.length?`${n(L,uL)} isn't, because it has no ${tb(R).one}. `:''}`;
+  if(multi.length)h+=`${n(R,multi)} show up more than once because several ${L} use them.`;
+  say(t,h);
+}
+
+/* ---------- practice ---------- */
+const STEPS={tables:'Step 1 of 3: Click the 2 tables you need.',on:'Step 2 of 3: Click the column that links them in each table. Then press Run.',select:'Step 3 of 3: Click the columns you want to show. Then press Check.',done:'Exercise complete!'};
+function setPhase(p){cur.phase=p;cur.hint=0;$('stepl').textContent=STEPS[p];$('check').hidden=p!=='select';$('nextEx').hidden=p!=='done'||cur.ex>=EX.length-1;tablesEl.classList.toggle('picking',p==='tables');tablesEl.classList.toggle('oncols',p==='on');applyPick();drawSQL()}
+function renderPills(){$('pills').innerHTML='<span>INNER JOIN exercises</span>'+EX.map((e,i)=>`<button class="${i===cur.ex?'cur':''}${done.has(i)?' done':''}" data-i="${i}" aria-label="Exercise ${i+1}${done.has(i)?', done':''}">${done.has(i)?'✓':i+1}</button>`).join('')}
+function loadEx(n){
+  tok++;playing=false;busy=false;idx=0;acts=[];arrows=[];document.querySelectorAll('.fly').forEach(f=>f.remove());
+  const e=EX[n];
+  cur={mode:'practice',ex:n,ds:e.ds,L:null,R:null,lc:null,rc:null,pick:new Set,keys:false,phase:'tables',hint:0,rows:0};
+  $('q').textContent=e.q;renderPills();setPhase('tables');renderAll();drawArrows();
+  say(null,`No typing needed here. You build the query by <b>clicking</b>. First: which 2 tables have the information this question needs? <b>Click them below.</b>`);
+  upd();
+}
+function prepare(){
+  tok++;playing=false;busy=false;idx=0;arrows=[];document.querySelectorAll('.fly').forEach(f=>f.remove());
+  renderAll();
+  if(ready()&&cur.phase==='on')build('INNER');else acts=[];
+  drawArrows();upd();
+}
+function chooseTable(t){
+  const e=EX[cur.ex];
+  if(cur.L===t){cur.L=cur.R;cur.R=null}else if(cur.R===t)cur.R=null;
+  else if(!e.need.includes(t)){say(null,`Not quite. The question doesn't need anything from <b>${t}</b>. ${e.tHint}`);return}
+  else if(!cur.L)cur.L=t;else cur.R=t;
+  cur.lc=cur.rc=null;
+  if(cur.L&&cur.R){setPhase('on');say(null,`Good, you need <b>${cur.L}</b> and <b>${cur.R}</b>. Now find the link between them. <b>Click one column name in each table</b>. Pick the two columns whose values match up.`)}
+  prepare();
+}
+function chooseCol(t,c){
+  if(t===cur.L)cur.lc=c;else cur.rc=c;
+  prepare();
+  if(ready())say(null,`Your query is ready. Press <b>▶ Run</b> to watch what it does.`);
+  else say(null,`Now click a column name in <b>${cur.lc?cur.R:cur.L}</b>.`);
+}
+function evaluate(t){
+  const e=EX[cur.ex],[fa,fc]=e.on[0].split('.'),[pa,pc]=e.on[1].split('.');
+  const mine=pairsFor(cur.L,cur.lc,cur.R,cur.rc),want=pairsFor(fa,fc,pa,pc);
+  const same=mine.size===want.size&&[...mine].every(k=>want.has(k));
+  const ask=`Look at <b>${fa}</b>: which column tells you each ${tb(fa).one}'s ${tb(pa).one}?`;
+  if(same){
+    const {uL,uR}=unmatched();
+    const fkSideUn=cur.L===fa?uL.map(i=>lab(fa,i)):uR.map(j=>lab(fa,j));
+    setPhase('select');
+    say(t,`<b>That's the right join.</b> Every ${tb(fa).one} is paired with its real ${tb(pa).one}.${fkSideUn.length?` Notice ${fkSideUn.join(' and ')} isn't in the result: it has no ${tb(pa).one}, and INNER JOIN only keeps rows that found a partner.`:''} Last step: <b>click the column names in the result table</b> that the question asks for, then press <b>Check</b>.`,true);
+    return;
+  }
+  if(!mine.size){say(t,`<b>0 rows.</b> No value in ${cur.L}.${cur.lc} ever showed up in ${cur.R}.${cur.rc}, so INNER JOIN found no partners and kept nothing. Those two columns hold different kinds of information. ${ask}`);return}
+  const bad=[...mine].find(k=>!want.has(k));
+  if(bad){
+    const parts=Object.fromEntries(bad.split('|').map(s=>s.split(':')));
+    const li=+parts[cur.L],ri=+parts[cur.R],v=tb(cur.L).rows[li][ci(cur.L,cur.lc)];
+    const bothIds=cur.lc==='id'&&cur.rc==='id';
+    say(t,`<b>${lab(cur.L,li)}</b> got paired with <b>${lab(cur.R,ri)}</b> because ${cur.L}.${cur.lc} and ${cur.R}.${cur.rc} are both ${v}. Is that really its ${tb(cur.L===fa?pa:fa).one}? ${bothIds?`Each table counts its own ids, so ${tb(cur.L).one} ${v} and ${tb(cur.R).one} ${v} have nothing to do with each other. `:''}${ask}`);
+    return;
+  }
+  say(t,`Some rows are missing: a few ${tb(fa).one}s didn't find their ${tb(pa).one}. ${ask}`);
+}
+function checkSelect(){
+  const e=EX[cur.ex],want=new Set(e.sel);
+  const miss=e.sel.filter(k=>!cur.pick.has(k)),extra=[...cur.pick].filter(k=>!want.has(k));
+  if(!miss.length&&!extra.length){
+    done.add(cur.ex);saveDone();renderPills();setPhase('done');
+    say(null,`<b>Correct!</b> Your query answers the question.${cur.ex<EX.length-1?' On to the next one.':' That was the last exercise. Nice work.'}`,true);return;
+  }
+  let h='';
+  if(extra.length)h+=`The question doesn't ask for <b>${extra.join(', ')}</b>. `;
+  if(miss.length)h+=`You're missing <b>${miss.length}</b> column${miss.length>1?'s':''} the question asks for. `;
+  say(null,h+'Re-read the question and click the column names in the result table again.');
+}
+function hint(){
+  const e=EX[cur.ex],p=cur.phase;let h;
+  if(p==='tables')h=e.tHint;
+  else if(p==='on'){
+    const L=[e.oHint,'Look for a column in one table whose values are id numbers from the other table.','KEYS',`Try <b>ON ${e.on[0]} = ${e.on[1]}</b> and run it.`].filter(Boolean);
+    h=L[Math.min(cur.hint,L.length-1)];cur.hint++;
+    if(h==='KEYS'){cur.keys=true;prepare();h='I turned on the key badges. <b>PK</b> is a table\'s own id. <b>FK</b> is a column that holds ids from another table. Connect the FK to the PK of the table it belongs to.'}
+  }
+  else if(p==='select')h=e.sHint;
+  else h='This one is done. Pick another exercise above.';
+  say(null,'Hint: '+h);
+}
+
+/* ---------- watch ---------- */
+function watchReset(){
+  tok++;playing=false;busy=false;idx=0;arrows=[];document.querySelectorAll('.fly').forEach(f=>f.remove());
+  cur={mode:'watch',ds:WATCH.ds,L:WATCH.L,R:WATCH.R,lc:WATCH.lc,rc:WATCH.rc,pick:new Set(watchPick?WATCH.keep:[]),keys:true,rows:0};
+  renderAll();build(jt);drawArrows();
+  say(null,jt==='RIGHT'?`Press <b>Run</b> or <b>Step</b>. This time we walk down <b>suppliers</b> and find the products for each one.`:`Press <b>Run</b> or <b>Step</b>. We walk down <b>products</b> one row at a time and look up each row's supplier.`);
+  upd();
+}
+
+/* ---------- player ---------- */
+function upd(){
+  ct.textContent=acts.length?`${idx} / ${acts.length}`:'';
+  playB.textContent=playing?'❚❚ Pause':(acts.length&&idx>=acts.length?'↻ Replay':'▶ Run');
+  playB.disabled=!acts.length&&!(cur.mode==='practice'&&cur.phase!=='tables'&&ready());
+  stepB.disabled=!acts.length||idx>=acts.length;
+}
+async function next(){
+  if(busy||idx>=acts.length)return;
+  busy=true;const t=tok;
+  try{await acts[idx++](t)}catch(e){}
+  if(t===tok){busy=false;upd()}
+}
+function restart(){
+  if(cur.mode==='watch')return watchReset();
+  if(cur.phase==='select'||cur.phase==='done'){const keep=cur.phase;tok++;idx=0;arrows=[];renderAll();build('INNER');setPhase(keep);drawArrows();upd();return}
+  prepare();
+}
+async function play(){
+  if(playing){playing=false;upd();return}
+  if(!acts.length||idx>=acts.length)restart();
+  if(!acts.length)return;
+  playing=true;upd();const t=tok;
+  while(playing&&t===tok&&idx<acts.length){
+    if(busy){await new Promise(r=>setTimeout(r,50));continue}
+    await next();
+    if(playing&&t===tok)await new Promise(r=>setTimeout(r,dur(250)));
+  }
+  if(t===tok){playing=false;upd()}
+}
+function setMode(m){
+  $('tabW').setAttribute('aria-selected',m==='watch');$('tabP').setAttribute('aria-selected',m==='practice');
+  $('exBand').hidden=m!=='practice';$('why').hidden=m!=='watch';
+  $('hintl').textContent=m==='watch'?'Click the underlined parts of the query to change them.':'No typing needed. Click the tables below and the query writes itself.';
+  $('rcap').textContent=m==='watch'?'built one row at a time':'your query\'s result';
+  if(m==='watch')watchReset();else{let n=EX.findIndex((e,i)=>!done.has(i));loadEx(n<0?0:n)}
+}
+
+/* ---------- events ---------- */
+$('tabW').addEventListener('click',()=>setMode('watch'));
+$('tabP').addEventListener('click',()=>setMode('practice'));
+playB.addEventListener('click',play);
+stepB.addEventListener('click',()=>{playing=false;next()});
+$('reset').addEventListener('click',()=>cur.mode==='watch'?watchReset():loadEx(cur.ex));
+$('spd').addEventListener('click',e=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];e.target.textContent=speed+'×'});
+$('hint').addEventListener('click',hint);
+$('check').addEventListener('click',checkSelect);
+$('nextEx').addEventListener('click',()=>loadEx(cur.ex+1));
+$('pills').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)loadEx(+b.dataset.i)});
+sql.addEventListener('click',()=>{if(cur.mode==='practice')say(null,'You don\'t type in the query here. <b>Click the tables and column names below</b> and it fills in by itself.')});
+sql.addEventListener('change',e=>{if(e.target.id==='jsel'){jt=e.target.value;watchReset()}});
+sql.addEventListener('click',e=>{if(e.target.id==='selb'){watchPick=!watchPick;cur.pick=new Set(watchPick?WATCH.keep:[]);applyPick();const lit=!!sql.querySelector('.lit');drawSQL();if(lit)litSQL()}});
+tablesEl.addEventListener('click',e=>{
+  if(cur.mode!=='practice'||busy||playing)return;
+  const card=e.target.closest('.tcard');if(!card)return;
+  const t=card.dataset.t,th=e.target.closest('th');
+  if(cur.phase==='tables')return chooseTable(t);
+  if(cur.phase==='on'){
+    if(t!==cur.L&&t!==cur.R)return say(null,`<b>${t}</b> isn't part of this join. Click a column in ${cur.L} or ${cur.R}.`);
+    if(th)chooseCol(t,th.dataset.c);else say(null,'Click a <b>column name</b> in the top row of the table, like <b>id</b> or <b>name</b>.');
+    return;
+  }
+  if(cur.phase==='select')say(null,'The join is done. Now click column names in the <b>result</b> table at the bottom.');
+});
+rt.addEventListener('click',e=>{
+  if(cur.mode!=='practice'||cur.phase!=='select')return;
+  const th=e.target.closest('th[data-k]');if(!th)return;
+  const k=th.dataset.k;cur.pick.has(k)?cur.pick.delete(k):cur.pick.add(k);
+  applyPick();drawSQL();
+});
+addEventListener('keydown',e=>{
+  if(e.target.closest('input,button,select'))return;
+  if(e.key===' '){e.preventDefault();play()}
+  else if(e.key==='ArrowRight'){playing=false;next()}
+});
+setMode(location.hash==='#practice'?'practice':'watch');
+}
+</script>
+</body>
+</html>

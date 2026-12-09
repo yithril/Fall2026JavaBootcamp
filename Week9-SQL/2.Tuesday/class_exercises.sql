@@ -79,3 +79,13 @@ FROM suppliers;
 SELECT *
 FROM products
 WHERE supplierId = 4;
+
+/* When dealing with NULL you cannot use = <> */
+SELECT * 
+FROM employees
+WHERE Region IS NOT NULL;
+
+
+SELECT * 
+FROM employees
+WHERE Region IS NULL;
