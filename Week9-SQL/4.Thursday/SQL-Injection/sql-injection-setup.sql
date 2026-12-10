@@ -1,0 +1,2 @@
+-- This file has moved to sql/01-add-ssn.sql
+-- Open and execute it in MySQL Workbench — see TEACHERS_INSTRUCTIONS.md.
