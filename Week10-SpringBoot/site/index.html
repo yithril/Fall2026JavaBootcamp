@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spring Boot Week</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Home -->
+  <div class="home" id="view-home" hidden>
+    <header class="home__hero">
+      <div class="home__title">
+        <h1>Spring Boot Week</h1>
+        <p>APIs, HTTP, MVC, dependency injection and building your own API. Pick a day, or search for anything.</p>
+      </div>
+      <nav class="home__links" aria-label="Quick links">
+        <a class="btn btn--primary" id="btn-continue" href="#/" hidden>Continue where I left off</a>
+        <a class="btn btn--ghost" href="#/glossary">Glossary</a>
+        <a class="btn btn--ghost" href="#/cheatsheet">Annotations cheat sheet</a>
+      </nav>
+    </header>
+
+    <div class="search" role="search">
+      <svg class="search__icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="search-input" placeholder="Search: path parameter, PATCH, 404, @Autowired, DNS..." autocomplete="off" aria-label="Search the site" />
+    </div>
+    <div class="search-results" id="search-results" aria-live="polite" hidden></div>
+
+    <div class="day-cards" id="day-cards"></div>
+  </div>
+
+  <!-- Day view -->
+  <div class="app" id="view-day" hidden>
+    <aside class="sidebar" aria-label="Sections for this day">
+      <div class="sidebar__head">
+        <button type="button" class="icon-btn" id="btn-home" title="Home" aria-label="Home">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5V17h-4.5v-4.5h-5V17H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </button>
+        <select id="day-picker" class="day-picker" aria-label="Choose a day"></select>
+      </div>
+      <p class="sidebar__sub" id="day-subtitle"></p>
+      <nav class="sidebar__nav" id="section-nav"></nav>
+      <div class="sidebar__foot">
+        <a class="link-btn" href="#/glossary">Glossary</a>
+        <a class="link-btn" href="#/cheatsheet">Cheat sheet</a>
+        <button type="button" class="link-btn" id="btn-clear">Clear my answers</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <main class="worksheet" id="section-host" tabindex="-1"></main>
+      <footer class="section-footer">
+        <button type="button" id="btn-prev" class="btn btn--ghost">Previous</button>
+        <span class="section-footer__where" id="footer-where"></span>
+        <button type="button" id="btn-next" class="btn btn--primary">Next</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Glossary -->
+  <div class="glossary" id="view-glossary" hidden>
+    <header class="glossary__head">
+      <button type="button" class="icon-btn icon-btn--light" id="btn-gloss-home" title="Home" aria-label="Home">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5V17h-4.5v-4.5h-5V17H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+      <h1>Glossary</h1>
+      <input type="search" id="gloss-filter" placeholder="Filter terms" aria-label="Filter glossary terms" />
+    </header>
+    <dl class="gloss-list" id="gloss-list"></dl>
+  </div>
+
+  <!-- Annotations cheat sheet -->
+  <div class="glossary cheat" id="view-cheat" hidden>
+    <header class="glossary__head">
+      <button type="button" class="icon-btn icon-btn--light" id="btn-cheat-home" title="Home" aria-label="Home">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5V17h-4.5v-4.5h-5V17H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+      <h1>Annotations cheat sheet</h1>
+      <input type="search" id="cheat-filter" placeholder="Filter annotations" aria-label="Filter annotations" />
+    </header>
+    <div class="cheat__legend" role="group" aria-label="Show or hide each kind">
+      <span>Show:</span>
+      <button type="button" class="cheat__toggle kind kind--db" data-kind="db" aria-pressed="true">Database</button>
+      <button type="button" class="cheat__toggle kind kind--app" data-kind="app" aria-pressed="true">App check</button>
+      <button type="button" class="cheat__toggle kind kind--spring" data-kind="spring" aria-pressed="true">Spring</button>
+    </div>
+    <div id="cheat-body"></div>
+  </div>
+
+  <!-- Short review pop-up -->
+  <div class="modal" id="review-modal" hidden>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="review-title">
+      <div class="modal__head">
+        <h2 id="review-title">Review</h2>
+        <button type="button" class="icon-btn icon-btn--light" id="review-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal__body" id="review-body"></div>
+    </div>
+  </div>
+
+  <!-- Plain scripts, not modules: this page is opened straight from disk (file://),
+       where module imports are blocked. Order matters: each file uses the ones above it. -->
+  <script src="js/dom.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/content-mon.js"></script>
+  <script src="js/content-tue.js"></script>
+  <script src="js/content-wed.js"></script>
+  <script src="js/content-thu.js"></script>
+  <script src="js/content-fri.js"></script>
+  <script src="js/content-workshop.js"></script>
+  <script src="js/content-capstone.js"></script>
+  <script src="js/content-adv.js"></script>
+  <script src="js/cheatsheet.js"></script>
+  <script src="js/glossary.js"></script>
+  <script src="js/dnd.js"></script>
+  <script src="js/anim.js"></script>
+  <script src="js/anim-http.js"></script>
+  <script src="js/anim-spring.js"></script>
+  <script src="js/anim-dto.js"></script>
+  <script src="js/anim-capstone.js"></script>
+  <script src="js/grade.js"></script>
+  <script src="js/build.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
