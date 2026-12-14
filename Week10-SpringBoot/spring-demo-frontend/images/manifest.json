@@ -1,0 +1,146 @@
+[
+  {
+    "id": 1,
+    "apiName": "Recipe 1",
+    "dish": "Tomato Soup",
+    "filename": "recipe-01.jpg",
+    "imageUrl": "/images/recipe-01.jpg",
+    "prompt": "Creamy red tomato soup in a ceramic bowl, garnished with fresh basil leaves, rustic kitchen setting. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 2,
+    "apiName": "Recipe 2",
+    "dish": "Chicken Noodle Soup",
+    "filename": "recipe-02.jpg",
+    "imageUrl": "/images/recipe-02.jpg",
+    "prompt": "Homemade chicken noodle soup with shredded chicken, carrots, celery, and wide egg noodles in a deep bowl, steam rising, cozy comfort food. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 3,
+    "apiName": "Recipe 3",
+    "dish": "Tomato Basil Pasta",
+    "filename": "recipe-03.jpg",
+    "imageUrl": "/images/recipe-03.jpg",
+    "prompt": "A plate of pasta tossed with fresh cherry tomatoes, basil leaves, and grated parmesan, olive oil glisten, Italian home cooking. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 4,
+    "apiName": "Recipe 4",
+    "dish": "Chocolate Chip Cookies",
+    "filename": "recipe-04.jpg",
+    "imageUrl": "/images/recipe-04.jpg",
+    "prompt": "Golden chocolate chip cookies on a wire cooling rack, warm and gooey with melted chips, bakery style. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 5,
+    "apiName": "Recipe 5",
+    "dish": "Cornbread",
+    "filename": "recipe-05.jpg",
+    "imageUrl": "/images/recipe-05.jpg",
+    "prompt": "A slice of golden cornbread in a cast iron skillet, buttery and crumbly texture, southern comfort food. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 6,
+    "apiName": "Recipe 6",
+    "dish": "Minestrone Soup",
+    "filename": "recipe-06.jpg",
+    "imageUrl": "/images/recipe-06.jpg",
+    "prompt": "Hearty minestrone soup with beans, small pasta, diced carrots and celery in a deep bowl, Italian vegetable soup. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 7,
+    "apiName": "Recipe 7",
+    "dish": "Brownies",
+    "filename": "recipe-07.jpg",
+    "imageUrl": "/images/recipe-07.jpg",
+    "prompt": "Rich fudgy chocolate brownies cut into squares on a wooden board, glossy crackled top, decadent dessert. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 8,
+    "apiName": "Recipe 8",
+    "dish": "Mac and Cheese",
+    "filename": "recipe-08.jpg",
+    "imageUrl": "/images/recipe-08.jpg",
+    "prompt": "Creamy macaroni and cheese in a bowl with melted cheddar cheese sauce, comfort food, steam rising. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 9,
+    "apiName": "Recipe 9",
+    "dish": "Pancakes",
+    "filename": "recipe-09.jpg",
+    "imageUrl": "/images/recipe-09.jpg",
+    "prompt": "A stack of fluffy pancakes with maple syrup dripping down, butter pat on top, breakfast table, morning light. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 10,
+    "apiName": "Recipe 10",
+    "dish": "Poha",
+    "filename": "recipe-10.jpg",
+    "imageUrl": "/images/recipe-10.jpg",
+    "prompt": "Indian poha breakfast, yellow turmeric flattened rice with peanuts, diced potato, and fresh cilantro on a plate. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 11,
+    "apiName": "Recipe 11",
+    "dish": "Sambar",
+    "filename": "recipe-11.jpg",
+    "imageUrl": "/images/recipe-11.jpg",
+    "prompt": "South Indian sambar, lentil vegetable stew with drumstick and carrots served in a steel bowl, traditional South Indian meal. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 12,
+    "apiName": "Recipe 12",
+    "dish": "Chana Masala",
+    "filename": "recipe-12.jpg",
+    "imageUrl": "/images/recipe-12.jpg",
+    "prompt": "Chana masala chickpea curry in thick tomato-based sauce, garnished with cilantro, North Indian style. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 13,
+    "apiName": "Recipe 13",
+    "dish": "Rajma",
+    "filename": "recipe-13.jpg",
+    "imageUrl": "/images/recipe-13.jpg",
+    "prompt": "Rajma red kidney bean curry, rich saucy North Indian style, garnished with cilantro, served with rice. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 14,
+    "apiName": "Recipe 14",
+    "dish": "Lemon Rice",
+    "filename": "recipe-14.jpg",
+    "imageUrl": "/images/recipe-14.jpg",
+    "prompt": "South Indian lemon rice, yellow turmeric rice with peanuts and curry leaves on a plate, bright citrus tones. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 15,
+    "apiName": "Recipe 15",
+    "dish": "Dhokla",
+    "filename": "recipe-15.jpg",
+    "imageUrl": "/images/recipe-15.jpg",
+    "prompt": "Steamed dhokla, soft yellow spongy squares tempered with mustard seeds and curry leaves, Gujarati snack. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 16,
+    "apiName": "Recipe 16",
+    "dish": "Avial",
+    "filename": "recipe-16.jpg",
+    "imageUrl": "/images/recipe-16.jpg",
+    "prompt": "Kerala avial, mixed vegetables in creamy coconut yogurt sauce, traditional South Indian dish, banana leaf accent. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 17,
+    "apiName": "Recipe 17",
+    "dish": "Upma",
+    "filename": "recipe-17.jpg",
+    "imageUrl": "/images/recipe-17.jpg",
+    "prompt": "Indian upma, fluffy semolina porridge with tempered mustard seeds and curry leaves, breakfast style. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  },
+  {
+    "id": 18,
+    "apiName": "Recipe 18",
+    "dish": "Masala Dosa",
+    "filename": "recipe-18.jpg",
+    "imageUrl": "/images/recipe-18.jpg",
+    "prompt": "Crispy masala dosa with spiced potato filling, served with coconut chutney on a banana leaf, South Indian breakfast. Ultra-photorealistic food photography, shot on a full-frame DSLR with a 50mm lens, shallow depth of field, soft natural window light, true-to-life colors and textures, visible steam and moisture where appropriate, editorial magazine quality, must look like a real photograph taken in a real kitchen or restaurant — not illustration, not cartoon, not CGI, not stylized, not oversaturated, no text, no watermark, no logos"
+  }
+]
